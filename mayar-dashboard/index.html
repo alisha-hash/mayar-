@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayar dashboard</title>
+<meta name="claude:search" content="A sample multi-page dashboard for Mayar, an AI agent that finds jobs and applies to them for people. Pages cover a job overview, job search with match scores, a drag-and-drop applications board, analytics charts, an interview calendar with mock practice, a chat with the agent, settings and a help centre. Clean light-grey admin panel with a white sidebar and dark accent cards, like a job-hunt CRM.">
+<script>
+/* Apply the saved theme before the page paints, so it never flashes the wrong colours */
+{ let t = null; try { t = JSON.parse(localStorage.getItem('mayar.theme')); } catch (e) {}
+  const r = document.documentElement;
+  if (t === 'dark' || t === 'light') r.dataset.theme = t;
+  else if (r.dataset.theme !== 'dark' && r.dataset.theme !== 'light') r.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="side" id="side">
+    <a class="logo" href="#dashboard">Mayar</a>
+
+    <nav class="nav" id="nav">
+      <a href="#dashboard" data-route="dashboard"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
+      <a href="#job-search" data-route="job-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Job Search</a>
+      <a href="#applications" data-route="applications"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Applications</a>
+      <div class="group">
+        <a href="#analytics" class="drop" data-route="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+        <div class="sub"><a href="#analytics" data-sec="sec-response">Response rates</a><a href="#analytics" data-sec="sec-skills">Top skills</a><a href="#analytics" data-sec="sec-salary">Salary insights</a></div>
+      </div>
+      <div class="group">
+        <a href="#interviews" class="drop" data-route="interviews"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>Interviews<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+        <div class="sub"><a href="#interviews" data-sec="sec-upcoming">Upcoming</a><a href="#interviews" data-sec="sec-mock">Mock interviews</a><a href="#interviews" data-sec="sec-feedback">Feedback</a></div>
+      </div>
+      <a href="#messages" data-route="messages"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge" id="msgBadge">2</span></a>
+    </nav>
+
+    <div class="pro">
+      <h4>Upgrade To Pro</h4>
+      <p>Let Mayar apply to unlimited jobs and prep you for interviews</p>
+      <button type="button" id="upgrade">Upgrade</button>
+    </div>
+
+    <nav class="nav bottom">
+      <a href="#account" data-route="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+      <a href="#help-center" data-route="help-center"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Help Center</a>
+      <a href="#" id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="top">
+      <button type="button" class="icon-btn menu" id="menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Search..." autocomplete="off" aria-label="Search">
+      </label>
+      <button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Switch theme">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <div class="bell-wrap">
+        <button type="button" class="icon-btn" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><i class="dot"></i></button>
+        <div class="pop" id="pop">
+          <h5>Notifications</h5>
+          <a href="#job-search"><b>Mayar</b> found 3 new roles matching "Product Designer".</a>
+          <a href="#interviews"><b>Figma</b> confirmed your portfolio review for today at 2:00 PM.</a>
+          <a href="#applications"><b>Stripe</b> sent you an offer. Review it before Friday.</a>
+        </div>
+      </div>
+      <a class="avatar" href="#account" title="Your profile">AJ</a>
+    </header>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view" id="v-dashboard" data-title="Dashboard" data-search="Search applications...">
+      <div class="filters">
+        <div class="tabs" id="tabs">
+          <button type="button" data-r="day">Day</button>
+          <button type="button" data-r="week">Week</button>
+          <button type="button" data-r="month" class="on">Month</button>
+          <button type="button" data-r="year">Year</button>
+        </div>
+        <div class="date"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="dateRange"></span></div>
+      </div>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="mid">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3 id="chartTitle">Applications Sent</h3>
+            <a href="#analytics" class="icon-btn sm" aria-label="Open analytics"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+          <div class="chart">
+            <div class="yaxis" id="yaxis"></div>
+            <div class="bars" id="bars"></div>
+          </div>
+        </div>
+
+        <div class="card cal-card">
+          <div class="cal-head">
+            <button type="button" class="arrow" id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <h3 id="calMonth"></h3>
+            <button type="button" class="arrow" id="next" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="week" id="week"></div>
+          <p class="cal-note" id="calNote"></p>
+          <div class="growth">
+            <div>
+              <h4>Interview rate</h4>
+              <p class="delta up" id="rateDelta"></p>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" class="track"/><circle cx="30" cy="30" r="24" class="fill" id="ringFill"/></svg>
+              <span id="ringVal">65%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="card-head">
+          <h3>Recent Applications</h3>
+          <div class="head-btns">
+            <button type="button" class="icon-btn sm" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+            <a href="#applications" class="icon-btn sm" aria-label="View all applications"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Job Title</th><th>Company</th><th>Job ID</th><th>Salary</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty">No applications match your search.</p>
+      </section>
+    </section>
+
+    <!-- ============ JOB SEARCH ============ -->
+    <section class="view" id="v-job-search" data-title="Job Search" data-search="Search roles, companies, skills...">
+      <div class="card js-filters">
+        <select id="fMode" aria-label="Work mode"><option value="">Any work mode</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+        <select id="fType" aria-label="Job type"><option value="">Any job type</option><option>Full-time</option><option>Part-time</option><option>Contract</option></select>
+        <select id="fSalary" aria-label="Minimum salary"><option value="0">Any salary</option><option value="80000">$80k+</option><option value="100000">$100k+</option><option value="130000">$130k+</option><option value="150000">$150k+</option></select>
+        <select id="fSort" aria-label="Sort by"><option value="match">Best match</option><option value="new">Newest</option><option value="pay">Highest salary</option></select>
+        <button type="button" class="btn dark" id="autoApply"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Auto-apply to 90%+ matches</button>
+      </div>
+      <p class="lead" id="jobCount"></p>
+      <div class="js-layout">
+        <div class="job-list" id="jobList"></div>
+        <aside class="card job-detail" id="jobDetail"></aside>
+      </div>
+    </section>
+
+    <!-- ============ APPLICATIONS ============ -->
+    <section class="view" id="v-applications" data-title="Applications" data-search="Search applications...">
+      <div class="app-summary" id="appSummary"></div>
+      <div class="board" id="board"></div>
+      <p class="note">Drag a card to another column, or use its status menu, to update where it stands.</p>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section class="view" id="v-analytics" data-title="Analytics" data-search="Search...">
+      <div class="filters">
+        <div class="tabs" id="aRange">
+          <button type="button" data-r="30" class="on">30 days</button>
+          <button type="button" data-r="90">90 days</button>
+          <button type="button" data-r="365">12 months</button>
+        </div>
+      </div>
+      <section class="stats" id="aKpis"></section>
+
+      <div class="row r-wide">
+        <div class="card">
+          <div class="card-head"><h3>Applications vs replies</h3><div class="legend"><span><i class="sw dark"></i>Applications</span><span><i class="sw grey"></i>Replies</span><span><i class="sw dash"></i>Previous period</span></div></div>
+          <div class="line-wrap" id="lineWrap"><svg id="lineSvg"></svg><div class="ctip" id="lineTip"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Hiring funnel</h3></div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+      </div>
+
+      <div class="row r-even">
+        <div class="card">
+          <div class="card-head"><h3>Where your applications go</h3></div>
+          <div class="donut-wrap"><svg id="donut" viewBox="0 0 200 200"></svg><div class="donut-list" id="donutList"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>From job board to outcome</h3></div>
+          <div class="flow-wrap" id="flowWrap"><svg id="flow"></svg></div>
+        </div>
+      </div>
+
+      <h2 class="sec-title" id="sec-response">Response rates</h2>
+      <div class="row r-even">
+        <div class="card">
+          <div class="card-head"><h3>Best time to apply</h3><span class="muted">Reply rate by day and hour</span></div>
+          <div class="heat" id="heat"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Reply rate by role</h3></div>
+          <div class="hbars" id="roleRates"></div>
+        </div>
+      </div>
+
+      <h2 class="sec-title" id="sec-skills">Top skills</h2>
+      <div class="row r-even">
+        <div class="card">
+          <div class="card-head"><h3>Your profile vs what employers ask for</h3></div>
+          <div class="radar-wrap"><svg id="radar" viewBox="0 0 320 300"></svg></div>
+          <div class="legend center"><span><i class="sw dark"></i>Your profile</span><span><i class="sw grey"></i>Employer demand</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Most requested in your matches</h3></div>
+          <div class="hbars" id="skillBars"></div>
+        </div>
+      </div>
+
+      <h2 class="sec-title" id="sec-salary">Salary insights</h2>
+      <div class="card">
+        <div class="card-head"><h3>Salary ranges in your matches</h3><span class="muted">Marker shows your $120k target</span></div>
+        <div class="ranges" id="ranges"></div>
+      </div>
+      <p class="note">Sample data for demo purposes.</p>
+    </section>
+
+    <!-- ============ INTERVIEWS ============ -->
+    <section class="view" id="v-interviews" data-title="Interviews" data-search="Search interviews...">
+      <div class="row r-wide" id="sec-upcoming">
+        <div class="card">
+          <div class="cal-head left">
+            <h3 id="mMonth"></h3>
+            <div class="head-btns">
+              <button type="button" class="arrow" id="mPrev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+              <button type="button" class="arrow" id="mNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+          <div class="month" id="month"></div>
+        </div>
+        <div class="card iv-side">
+          <div class="card-head"><h3>Upcoming</h3><span class="muted" id="ivCount"></span></div>
+          <div class="iv-list" id="ivList"></div>
+          <div class="iv-detail" id="ivDetail"></div>
+        </div>
+      </div>
+
+      <h2 class="sec-title" id="sec-mock">Mock interviews</h2>
+      <div class="card mock">
+        <div class="mock-top">
+          <div>
+            <h3>Practise with Mayar</h3>
+            <p class="muted">Pick a role, answer out loud or in writing, and Mayar scores your answer.</p>
+          </div>
+          <div class="mock-ctrl">
+            <select id="mockRole" aria-label="Practice role"><option value="design">Product Designer</option><option value="eng">Frontend Engineer</option><option value="data">Data Analyst</option></select>
+            <button type="button" class="btn dark" id="mockStart">Start practice</button>
+          </div>
+        </div>
+        <div class="mock-body" id="mockBody"></div>
+      </div>
+
+      <h2 class="sec-title" id="sec-feedback">Feedback</h2>
+      <div class="fb-grid" id="fbGrid"></div>
+    </section>
+
+    <!-- ============ MESSAGES ============ -->
+    <section class="view" id="v-messages" data-title="Messages" data-search="Search conversations...">
+      <div class="card chat">
+        <div class="threads" id="threads"></div>
+        <div class="convo">
+          <div class="convo-head" id="convoHead"></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="chips" id="chips"></div>
+          <form class="composer" id="composer">
+            <input id="msgInput" type="text" placeholder="Ask Mayar anything about your job search..." autocomplete="off" aria-label="Message">
+            <button type="submit" class="btn dark icon" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="v-account" data-title="Settings" data-search="Search settings...">
+      <form id="settingsForm" class="settings">
+        <div class="card">
+          <h3>Profile</h3>
+          <div class="prof">
+            <div class="avatar big">AJ</div>
+            <div><b id="profName">Alex Johnson</b><p class="muted" id="profRole">Product Designer</p></div>
+          </div>
+          <div class="fields">
+            <label>Full name<input id="sName" value="Alex Johnson"></label>
+            <label>Current title<input id="sTitle" value="Product Designer"></label>
+            <label>Location<input id="sLoc" value="Austin, TX"></label>
+            <label>Years of experience<input id="sYears" type="number" min="0" max="50" value="5"></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Job preferences</h3>
+          <div class="fields">
+            <label>Roles you want<input id="sRoles" value="Product Designer, Design Engineer"></label>
+            <label>Minimum salary<input id="sMin" type="number" step="5000" value="120000"></label>
+            <label>Work mode<select id="sMode"><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Any</option></select></label>
+            <label>Job type<select id="sType"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Mayar automation</h3>
+          <div class="toggle-row"><div><b>Auto-apply</b><p class="muted">Mayar applies to new matches above your score threshold</p></div><label class="switch"><input type="checkbox" id="sAuto" checked><span></span></label></div>
+          <div class="slider-row">
+            <label for="sThresh">Only apply when match is at least <b id="threshVal">85%</b></label>
+            <input type="range" id="sThresh" min="50" max="100" value="85">
+          </div>
+          <div class="slider-row">
+            <label for="sDaily">Applications per day <b id="dailyVal">15</b></label>
+            <input type="range" id="sDaily" min="1" max="50" value="15">
+          </div>
+          <div class="toggle-row"><div><b>Tailor CV for every job</b><p class="muted">Rewrites your summary and highlights for each role</p></div><label class="switch"><input type="checkbox" id="sTailor" checked><span></span></label></div>
+          <div class="toggle-row"><div><b>Write cover letters</b><p class="muted">Tone</p></div>
+            <select id="sTone" aria-label="Cover letter tone"><option>Professional</option><option>Friendly</option><option>Confident</option></select></div>
+        </div>
+        <div class="card">
+          <h3>Appearance</h3>
+          <div class="toggle-row"><div><b>Dark mode</b><p class="muted">Also available from the moon and sun button at the top</p></div><label class="switch"><input type="checkbox" id="darkToggle"><span></span></label></div>
+        </div>
+        <div class="card">
+          <h3>Notifications</h3>
+          <div class="toggle-row"><div><b>New matches</b><p class="muted">When Mayar finds a 90%+ match</p></div><label class="switch"><input type="checkbox" id="nMatch" checked><span></span></label></div>
+          <div class="toggle-row"><div><b>Recruiter replies</b><p class="muted">Instantly, by email and push</p></div><label class="switch"><input type="checkbox" id="nReply" checked><span></span></label></div>
+          <div class="toggle-row"><div><b>Interview reminders</b><p class="muted">One day and one hour before</p></div><label class="switch"><input type="checkbox" id="nIv" checked><span></span></label></div>
+          <div class="toggle-row"><div><b>Weekly summary</b><p class="muted">Every Monday morning</p></div><label class="switch"><input type="checkbox" id="nWeek"><span></span></label></div>
+        </div>
+        <div class="save-bar"><button type="button" class="btn" id="sReset">Reset</button><button type="submit" class="btn dark">Save changes</button></div>
+      </form>
+    </section>
+
+    <!-- ============ HELP CENTER ============ -->
+    <section class="view" id="v-help-center" data-title="Help Center" data-search="Search help articles...">
+      <div class="card help-hero">
+        <h2>How can we help?</h2>
+        <p>Answers about how Mayar finds jobs, applies for you and keeps your data safe.</p>
+        <label class="search big"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="helpSearch" type="search" placeholder="Try &quot;auto-apply&quot; or &quot;cover letter&quot;" aria-label="Search help"></label>
+      </div>
+      <div class="help-cats" id="helpCats"></div>
+      <div class="row r-wide">
+        <div class="card"><h3>Frequently asked questions</h3><div class="faq" id="faq"></div><p class="empty" id="faqEmpty">No answers match that search. Ask Mayar in Messages instead.</p></div>
+        <div class="card contact">
+          <h3>Still stuck?</h3>
+          <p class="muted">Mayar can answer most questions right away. Our support team replies within a day.</p>
+          <a href="#messages" class="btn dark full">Chat with Mayar</a>
+          <button type="button" class="btn full" id="ticketBtn">Open a support ticket</button>
+          <div class="status"><i></i>All systems working</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- Logged out screen -->
+<div class="signed-out" id="signedOut" hidden>
+  <div class="card">
+    <div class="logo">Mayar</div>
+    <h2>You're logged out</h2>
+    <p class="muted">Mayar keeps searching while you're away. See you soon.</p>
+    <button type="button" class="btn dark full" id="loginBtn">Log back in</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/applications.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/interviews.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/settings.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#settingsForm input:not(#darkToggle),#settingsForm select,#mockRole').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
